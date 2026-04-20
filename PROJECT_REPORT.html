@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PROJECT_REPORT</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1
+id="rag-enhanced-text-to-sql-query-generator-using-a-local-large-language-model">RAG-Enhanced
+Text-to-SQL Query Generator Using a Local Large Language Model</h1>
+<h2 id="abstract">Abstract</h2>
+<p>This project presents a Text-to-SQL Query Generator that converts
+natural language questions into SQL queries using a Large Language Model
+(LLM). The system is designed to help users interact with databases
+without writing SQL manually. To improve accuracy and reduce
+hallucinations, the project integrates Retrieval-Augmented Generation
+(RAG) over database schema metadata, including table descriptions,
+columns, and foreign key relations. The generated SQL is validated
+through a safety layer to ensure that only read-only queries are
+executed. The implementation uses a local SQLite database and a locally
+hosted LLM accessed through an OpenAI-compatible API endpoint. This
+makes the system low-cost, privacy-friendly, and suitable for academic
+demonstration. The project demonstrates a practical natural language
+interface for databases and provides a foundation for future comparative
+evaluation across different LLMs and retrieval strategies.</p>
+<h2 id="introduction">1. Introduction</h2>
+<p>Databases store large amounts of structured information, but
+accessing that information usually requires knowledge of SQL. Many
+users, however, know what information they need without knowing how to
+express it as a query. This gap motivates the development of natural
+language interfaces to databases.</p>
+<p>Recent advances in Large Language Models have made it possible to
+translate user questions into executable SQL queries. However, pure
+prompting approaches often suffer from hallucination, especially when
+the model is uncertain about the schema. To address this issue, this
+project combines an LLM with Retrieval-Augmented Generation. Instead of
+asking the model to generate SQL from the question alone, the system
+first retrieves relevant database context and includes it in the
+prompt.</p>
+<p>The final system accepts a natural language question, retrieves
+relevant schema context, generates SQL using an LLM, validates that the
+query is safe, executes it on the database, and returns the result
+through a simple web interface.</p>
+<h2 id="problem-statement">2. Problem Statement</h2>
+<p>The main objective of the project is to design and implement a system
+that converts natural language questions into SQL queries for a
+relational database.</p>
+<p>The problem can be stated as follows:</p>
+<p>Users should be able to retrieve information from a database by
+asking questions in plain English, without needing prior knowledge of
+SQL syntax, table names, or join logic.</p>
+<h2 id="objectives">3. Objectives</h2>
+<p>The objectives of the project are:</p>
+<ul>
+<li>To build a natural language to SQL query generation system.</li>
+<li>To use an LLM for SQL synthesis.</li>
+<li>To use RAG to provide schema-aware context to the LLM.</li>
+<li>To create a local demonstration database with realistic sample
+data.</li>
+<li>To validate generated SQL and block unsafe statements.</li>
+<li>To provide a simple user interface for testing and
+demonstration.</li>
+<li>To support a local model deployment for low-cost and
+privacy-friendly use.</li>
+</ul>
+<h2 id="scope-of-the-project">4. Scope of the Project</h2>
+<p>The current implementation focuses on a university database domain.
+The system supports read-only SQL generation over a local SQLite
+database. It is designed primarily for demonstration, experimentation,
+and academic reporting.</p>
+<p>The project currently supports:</p>
+<ul>
+<li>Natural language questions in English</li>
+<li>SQL generation for SQLite</li>
+<li>Schema-aware retrieval over table metadata</li>
+<li>Local or API-hosted LLMs through a compatible interface</li>
+<li>Read-only query execution</li>
+</ul>
+<p>The project does not currently support:</p>
+<ul>
+<li>Insert, update, or delete operations</li>
+<li>Multi-database federation</li>
+<li>Fine-tuned database-specific models</li>
+<li>Advanced query repair after execution failure</li>
+<li>Embeddings-based semantic retrieval</li>
+</ul>
+<h2 id="proposed-methodology">5. Proposed Methodology</h2>
+<p>The proposed methodology follows a multi-stage pipeline:</p>
+<ol type="1">
+<li>A user submits a natural language question.</li>
+<li>The system reads the schema of the connected database.</li>
+<li>The RAG module builds or retrieves context chunks for the relevant
+tables.</li>
+<li>The retriever ranks the most relevant chunks based on the user
+question.</li>
+<li>The prompt builder combines instructions, retrieved context, schema
+snapshot, and examples.</li>
+<li>The LLM generates an SQL query.</li>
+<li>The SQL safety module validates that the query is read-only.</li>
+<li>The validated query is executed on the SQLite database.</li>
+<li>The results are shown in the web interface.</li>
+</ol>
+<p>This design improves reliability by ensuring that the LLM sees the
+actual database structure before generating SQL.</p>
+<h2 id="system-architecture">6. System Architecture</h2>
+<p>The architecture consists of the following main modules:</p>
+<h3 id="frontend">6.1 Frontend</h3>
+<p>The frontend is a lightweight web interface built using HTML, CSS,
+and JavaScript. It allows the user to:</p>
+<ul>
+<li>enter a natural language question</li>
+<li>view the retrieved RAG context</li>
+<li>inspect the generated SQL query</li>
+<li>view the query results</li>
+</ul>
+<h3 id="backend-api">6.2 Backend API</h3>
+<p>The backend is implemented using FastAPI. It exposes endpoints
+for:</p>
+<ul>
+<li>loading the main page</li>
+<li>checking system health</li>
+<li>generating and executing SQL from a user question</li>
+</ul>
+<h3 id="database-module">6.3 Database Module</h3>
+<p>The project uses a local SQLite database named
+<code>university.db</code>. The database is automatically created and
+populated with sample records. The schema contains the following
+tables:</p>
+<ul>
+<li><code>students</code></li>
+<li><code>instructors</code></li>
+<li><code>courses</code></li>
+<li><code>enrollments</code></li>
+</ul>
+<h3 id="rag-module">6.4 RAG Module</h3>
+<p>The RAG module is responsible for retrieval of database-aware
+context. It:</p>
+<ul>
+<li>reads table names from the schema</li>
+<li>extracts columns for each table</li>
+<li>extracts foreign key relations</li>
+<li>adds short human-readable descriptions for each table</li>
+<li>creates table-level context chunks</li>
+<li>ranks chunks according to overlap with the user question</li>
+</ul>
+<p>The highest-ranked chunks are then injected into the prompt for the
+LLM.</p>
+<h3 id="prompt-engineering-module">6.5 Prompt Engineering Module</h3>
+<p>The prompt builder includes:</p>
+<ul>
+<li>a system instruction defining the task</li>
+<li>retrieved schema context from the RAG module</li>
+<li>the complete schema snapshot</li>
+<li>few-shot examples of natural language questions and corresponding
+SQL</li>
+<li>the current user question</li>
+</ul>
+<p>This helps the model stay grounded in the available schema.</p>
+<h3 id="llm-module">6.6 LLM Module</h3>
+<p>The project uses a local model server with an OpenAI-compatible API
+format. In the current setup, the model used is:</p>
+<ul>
+<li><code>qwen/qwen3-1.7b</code></li>
+</ul>
+<p>The server endpoint is configured as:</p>
+<ul>
+<li><code>http://10.219.112.139:1234/v1</code></li>
+</ul>
+<p>This local deployment avoids cloud dependency and supports private
+inference.</p>
+<h3 id="sql-safety-module">6.7 SQL Safety Module</h3>
+<p>The SQL safety module ensures that only safe read-only queries are
+executed. It:</p>
+<ul>
+<li>strips formatting such as code fences</li>
+<li>allows only queries beginning with <code>SELECT</code> or
+<code>WITH</code></li>
+<li>blocks forbidden keywords such as <code>INSERT</code>,
+<code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>, and
+<code>ALTER</code></li>
+<li>prevents execution of multiple SQL statements</li>
+</ul>
+<h2 id="technology-stack">7. Technology Stack</h2>
+<p>The project uses the following technologies:</p>
+<ul>
+<li>Python</li>
+<li>FastAPI</li>
+<li>SQLite</li>
+<li>HTML, CSS, JavaScript</li>
+<li>Requests library</li>
+<li>Local LLM server with OpenAI-compatible API</li>
+<li>Qwen3 1.7B model</li>
+</ul>
+<h2 id="database-design">8. Database Design</h2>
+<p>The demo database is designed around a university use case.</p>
+<h3 id="students-table">8.1 Students Table</h3>
+<p>Stores student information:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>name</code></li>
+<li><code>department</code></li>
+<li><code>year</code></li>
+</ul>
+<h3 id="instructors-table">8.2 Instructors Table</h3>
+<p>Stores instructor information:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>name</code></li>
+<li><code>department</code></li>
+</ul>
+<h3 id="courses-table">8.3 Courses Table</h3>
+<p>Stores course information:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>title</code></li>
+<li><code>department</code></li>
+<li><code>instructor_id</code></li>
+<li><code>credits</code></li>
+</ul>
+<h3 id="enrollments-table">8.4 Enrollments Table</h3>
+<p>Stores student registrations and marks:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>student_id</code></li>
+<li><code>course_id</code></li>
+<li><code>semester</code></li>
+<li><code>marks</code></li>
+</ul>
+<p>This design supports common join operations required for Text-to-SQL
+tasks.</p>
+<h2 id="implementation-details">9. Implementation Details</h2>
+<p>Important project files include:</p>
+<ul>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/main.py:1">app/main.py</a>
+for the main FastAPI application</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/rag.py:1">app/rag.py</a>
+for retrieval logic</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/llm.py:1">app/llm.py</a>
+for local LLM API communication</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/prompts.py:1">app/prompts.py</a>
+for prompt construction</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/sql_safety.py:1">app/sql_safety.py</a>
+for SQL validation</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/sample_data.py:1">app/sample_data.py</a>
+for schema and seed data</li>
+<li><a
+href="/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/static/index.html:1">static/index.html</a>
+for the user interface</li>
+</ul>
+<h2 id="working-of-the-system">10. Working of the System</h2>
+<p>Consider the user query:</p>
+<p><code>Show the names of students enrolled in Database Systems</code></p>
+<p>The system performs the following steps:</p>
+<ol type="1">
+<li>The user enters the question through the UI.</li>
+<li>The backend receives the question.</li>
+<li>The schema is read from the database.</li>
+<li>The RAG module retrieves relevant context related to
+<code>students</code>, <code>courses</code>, and
+<code>enrollments</code>.</li>
+<li>The prompt is built using instructions, retrieved context, schema,
+and examples.</li>
+<li>The LLM generates an SQL query.</li>
+<li>The safety module validates the query.</li>
+<li>The SQL query is executed against SQLite.</li>
+<li>The results are displayed in the browser.</li>
+</ol>
+<p>An example generated SQL query is:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.name</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> students s</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> enrollments e <span class="kw">ON</span> s.<span class="kw">id</span> <span class="op">=</span> e.student_id</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> courses c <span class="kw">ON</span> c.<span class="kw">id</span> <span class="op">=</span> e.course_id</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> c.title <span class="op">=</span> <span class="st">&#39;Database Systems&#39;</span></span></code></pre></div>
+<h2 id="results-and-observations">11. Results and Observations</h2>
+<p>The system successfully demonstrates end-to-end natural language to
+SQL generation over the demo database. It shows how RAG can improve
+grounding by providing the model with context derived from the actual
+database structure.</p>
+<p>Observed strengths:</p>
+<ul>
+<li>easy-to-use interface</li>
+<li>end-to-end working pipeline</li>
+<li>reduced hallucination compared to question-only prompting</li>
+<li>safe execution through query validation</li>
+<li>low deployment cost using a local model</li>
+</ul>
+<p>Observed limitations:</p>
+<ul>
+<li>smaller local models may struggle with complex joins or
+aggregations</li>
+<li>retrieval is lexical and may miss semantically related terms</li>
+<li>generated SQL quality depends on model capability</li>
+<li>only SQLite is currently supported in the demo</li>
+</ul>
+<h2 id="advantages-of-the-project">12. Advantages of the Project</h2>
+<ul>
+<li>Makes databases accessible to non-SQL users</li>
+<li>Demonstrates practical use of LLMs in database applications</li>
+<li>Uses RAG to improve context awareness</li>
+<li>Supports local deployment and private inference</li>
+<li>Safe by design due to read-only query filtering</li>
+<li>Easy to extend for future research</li>
+</ul>
+<h2 id="limitations">13. Limitations</h2>
+<ul>
+<li>Accuracy may decrease on ambiguous or highly complex questions</li>
+<li>Current retriever uses keyword overlap instead of embeddings</li>
+<li>The system uses a small local model, which may limit reasoning
+depth</li>
+<li>The database schema is small and domain-specific</li>
+<li>Error correction after failed SQL execution is not yet
+implemented</li>
+</ul>
+<h2 id="future-enhancements">14. Future Enhancements</h2>
+<p>Possible future improvements include:</p>
+<ul>
+<li>use embeddings-based retrieval for more semantic RAG</li>
+<li>compare multiple LLMs on the same benchmark</li>
+<li>add automatic SQL correction after execution errors</li>
+<li>support PostgreSQL and MySQL</li>
+<li>increase dataset size and complexity</li>
+<li>use a larger local model for better SQL generation</li>
+<li>add accuracy metrics such as exact match and execution match</li>
+</ul>
+<h2 id="applications">15. Applications</h2>
+<p>This type of system can be applied in:</p>
+<ul>
+<li>educational institutions</li>
+<li>business intelligence dashboards</li>
+<li>hospital information systems</li>
+<li>e-commerce analytics</li>
+<li>human resources databases</li>
+<li>customer support analytics</li>
+</ul>
+<h2 id="conclusion">16. Conclusion</h2>
+<p>This project demonstrates a practical RAG-enhanced Text-to-SQL system
+using a local Large Language Model. By combining schema retrieval,
+prompt engineering, SQL validation, and local inference, the system
+provides a complete natural language interface for querying structured
+data. The project is useful as an academic implementation of applied
+LLMs and also serves as a strong base for future research, comparative
+evaluation, and production-oriented improvements.</p>
+<h2 id="references">17. References</h2>
+<ol type="1">
+<li>FastAPI Documentation</li>
+<li>SQLite Documentation</li>
+<li>Research literature on Text-to-SQL systems</li>
+<li>Research literature on Retrieval-Augmented Generation</li>
+<li>Documentation for Qwen models and OpenAI-compatible inference
+servers</li>
+</ol>
+<h2 id="appendix-how-to-run-the-project">18. Appendix: How to Run the
+Project</h2>
+<p>Run the following commands from the project directory:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> create_demo_db.py</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> run_app.py</span></code></pre></div>
+<p>Current <code>.env</code> configuration:</p>
+<pre class="env"><code>LLM_BACKEND=openai
+LLM_MODEL=qwen/qwen3-1.7b
+LLM_API_KEY=
+LLM_BASE_URL=http://10.219.112.139:1234/v1
+DATABASE_PATH=data/university.db</code></pre>
+</body>
+</html>

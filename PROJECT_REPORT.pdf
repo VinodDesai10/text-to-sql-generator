@@ -1,0 +1,929 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 3189 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(RAG-ENHANCED TEXT-TO-SQL QUERY GENERATOR USING A LOCAL LARGE LANGUAGE MODEL) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(ABSTRACT) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This project presents a Text-to-SQL Query Generator that converts natural language) Tj
+0 -16 Td
+(questions into SQL queries using a Large Language Model \(LLM\). The system is designed to) Tj
+0 -16 Td
+(help users interact with databases without writing SQL manually. To improve accuracy and) Tj
+0 -16 Td
+(reduce hallucinations, the project integrates Retrieval-Augmented Generation \(RAG\) over) Tj
+0 -16 Td
+(database schema metadata, including table descriptions, columns, and foreign key) Tj
+0 -16 Td
+(relations. The generated SQL is validated through a safety layer to ensure that only) Tj
+0 -16 Td
+(read-only queries are executed. The implementation uses a local SQLite database and a) Tj
+0 -16 Td
+(locally hosted LLM accessed through an OpenAI-compatible API endpoint. This makes the) Tj
+0 -16 Td
+(system low-cost, privacy-friendly, and suitable for academic demonstration. The project) Tj
+0 -16 Td
+(demonstrates a practical natural language interface for databases and provides a) Tj
+0 -16 Td
+(foundation for future comparative evaluation across different LLMs and retrieval) Tj
+0 -16 Td
+(strategies.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(1. INTRODUCTION) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Databases store large amounts of structured information, but accessing that information) Tj
+0 -16 Td
+(usually requires knowledge of SQL. Many users, however, know what information they need) Tj
+0 -16 Td
+(without knowing how to express it as a query. This gap motivates the development of) Tj
+0 -16 Td
+(natural language interfaces to databases.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Recent advances in Large Language Models have made it possible to translate user) Tj
+0 -16 Td
+(questions into executable SQL queries. However, pure prompting approaches often suffer) Tj
+0 -16 Td
+(from hallucination, especially when the model is uncertain about the schema. To address) Tj
+0 -16 Td
+(this issue, this project combines an LLM with Retrieval-Augmented Generation. Instead of) Tj
+0 -16 Td
+(asking the model to generate SQL from the question alone, the system first retrieves) Tj
+0 -16 Td
+(relevant database context and includes it in the prompt.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The final system accepts a natural language question, retrieves relevant schema context,) Tj
+0 -16 Td
+(generates SQL using an LLM, validates that the query is safe, executes it on the) Tj
+0 -16 Td
+(database, and returns the result through a simple web interface.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(2. PROBLEM STATEMENT) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The main objective of the project is to design and implement a system that converts) Tj
+0 -16 Td
+(natural language questions into SQL queries for a relational database.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The problem can be stated as follows:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Users should be able to retrieve information from a database by asking questions in) Tj
+0 -16 Td
+(plain English, without needing prior knowledge of SQL syntax, table names, or join) Tj
+0 -16 Td
+(logic.) Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 1 of 9) Tj
+ET
+endstream
+endobj
+3 0 obj
+<< /Length 2350 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+() Tj
+0 -16 Td
+(3. OBJECTIVES) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The objectives of the project are:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- To build a natural language to SQL query generation system.) Tj
+0 -16 Td
+(- To use an LLM for SQL synthesis.) Tj
+0 -16 Td
+(- To use RAG to provide schema-aware context to the LLM.) Tj
+0 -16 Td
+(- To create a local demonstration database with realistic sample data.) Tj
+0 -16 Td
+(- To validate generated SQL and block unsafe statements.) Tj
+0 -16 Td
+(- To provide a simple user interface for testing and demonstration.) Tj
+0 -16 Td
+(- To support a local model deployment for low-cost and privacy-friendly use.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(4. SCOPE OF THE PROJECT) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The current implementation focuses on a university database domain. The system supports) Tj
+0 -16 Td
+(read-only SQL generation over a local SQLite database. It is designed primarily for) Tj
+0 -16 Td
+(demonstration, experimentation, and academic reporting.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The project currently supports:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- Natural language questions in English) Tj
+0 -16 Td
+(- SQL generation for SQLite) Tj
+0 -16 Td
+(- Schema-aware retrieval over table metadata) Tj
+0 -16 Td
+(- Local or API-hosted LLMs through a compatible interface) Tj
+0 -16 Td
+(- Read-only query execution) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The project does not currently support:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- Insert, update, or delete operations) Tj
+0 -16 Td
+(- Multi-database federation) Tj
+0 -16 Td
+(- Fine-tuned database-specific models) Tj
+0 -16 Td
+(- Advanced query repair after execution failure) Tj
+0 -16 Td
+(- Embeddings-based semantic retrieval) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(5. PROPOSED METHODOLOGY) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The proposed methodology follows a multi-stage pipeline:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(1. A user submits a natural language question.) Tj
+0 -16 Td
+(2. The system reads the schema of the connected database.) Tj
+0 -16 Td
+(3. The RAG module builds or retrieves context chunks for the relevant tables.) Tj
+0 -16 Td
+(4. The retriever ranks the most relevant chunks based on the user question.) Tj
+0 -16 Td
+(5. The prompt builder combines instructions, retrieved context, schema snapshot, and) Tj
+0 -16 Td
+(examples.) Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 2 of 9) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Length 1907 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(6. The LLM generates an SQL query.) Tj
+0 -16 Td
+(7. The SQL safety module validates that the query is read-only.) Tj
+0 -16 Td
+(8. The validated query is executed on the SQLite database.) Tj
+0 -16 Td
+(9. The results are shown in the web interface.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This design improves reliability by ensuring that the LLM sees the actual database) Tj
+0 -16 Td
+(structure before generating SQL.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6. SYSTEM ARCHITECTURE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The architecture consists of the following main modules:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.1 FRONTEND) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The frontend is a lightweight web interface built using HTML, CSS, and JavaScript. It) Tj
+0 -16 Td
+(allows the user to:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- enter a natural language question) Tj
+0 -16 Td
+(- view the retrieved RAG context) Tj
+0 -16 Td
+(- inspect the generated SQL query) Tj
+0 -16 Td
+(- view the query results) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.2 BACKEND API) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The backend is implemented using FastAPI. It exposes endpoints for:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- loading the main page) Tj
+0 -16 Td
+(- checking system health) Tj
+0 -16 Td
+(- generating and executing SQL from a user question) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.3 DATABASE MODULE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The project uses a local SQLite database named `university.db`. The database is) Tj
+0 -16 Td
+(automatically created and populated with sample records. The schema contains the) Tj
+0 -16 Td
+(following tables:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `students`) Tj
+0 -16 Td
+(- `instructors`) Tj
+0 -16 Td
+(- `courses`) Tj
+0 -16 Td
+(- `enrollments`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.4 RAG MODULE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The RAG module is responsible for retrieval of database-aware context. It:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 3 of 9) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Length 2050 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(- reads table names from the schema) Tj
+0 -16 Td
+(- extracts columns for each table) Tj
+0 -16 Td
+(- extracts foreign key relations) Tj
+0 -16 Td
+(- adds short human-readable descriptions for each table) Tj
+0 -16 Td
+(- creates table-level context chunks) Tj
+0 -16 Td
+(- ranks chunks according to overlap with the user question) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The highest-ranked chunks are then injected into the prompt for the LLM.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.5 PROMPT ENGINEERING MODULE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The prompt builder includes:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- a system instruction defining the task) Tj
+0 -16 Td
+(- retrieved schema context from the RAG module) Tj
+0 -16 Td
+(- the complete schema snapshot) Tj
+0 -16 Td
+(- few-shot examples of natural language questions and corresponding SQL) Tj
+0 -16 Td
+(- the current user question) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This helps the model stay grounded in the available schema.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.6 LLM MODULE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The project uses a local model server with an OpenAI-compatible API format. In the) Tj
+0 -16 Td
+(current setup, the model used is:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `qwen/qwen3-1.7b`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The server endpoint is configured as:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `http://10.219.112.139:1234/v1`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This local deployment avoids cloud dependency and supports private inference.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(6.7 SQL SAFETY MODULE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The SQL safety module ensures that only safe read-only queries are executed. It:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- strips formatting such as code fences) Tj
+0 -16 Td
+(- allows only queries beginning with `SELECT` or `WITH`) Tj
+0 -16 Td
+(- blocks forbidden keywords such as `INSERT`, `UPDATE`, `DELETE`, `DROP`, and `ALTER`) Tj
+0 -16 Td
+(- prevents execution of multiple SQL statements) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(7. TECHNOLOGY STACK) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 4 of 9) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Length 1328 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(The project uses the following technologies:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- Python) Tj
+0 -16 Td
+(- FastAPI) Tj
+0 -16 Td
+(- SQLite) Tj
+0 -16 Td
+(- HTML, CSS, JavaScript) Tj
+0 -16 Td
+(- Requests library) Tj
+0 -16 Td
+(- Local LLM server with OpenAI-compatible API) Tj
+0 -16 Td
+(- Qwen3 1.7B model) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(8. DATABASE DESIGN) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The demo database is designed around a university use case.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(8.1 STUDENTS TABLE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Stores student information:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `id`) Tj
+0 -16 Td
+(- `name`) Tj
+0 -16 Td
+(- `department`) Tj
+0 -16 Td
+(- `year`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(8.2 INSTRUCTORS TABLE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Stores instructor information:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `id`) Tj
+0 -16 Td
+(- `name`) Tj
+0 -16 Td
+(- `department`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(8.3 COURSES TABLE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Stores course information:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- `id`) Tj
+0 -16 Td
+(- `title`) Tj
+0 -16 Td
+(- `department`) Tj
+0 -16 Td
+(- `instructor_id`) Tj
+0 -16 Td
+(- `credits`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(8.4 ENROLLMENTS TABLE) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Stores student registrations and marks:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 5 of 9) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Length 1982 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(- `id`) Tj
+0 -16 Td
+(- `student_id`) Tj
+0 -16 Td
+(- `course_id`) Tj
+0 -16 Td
+(- `semester`) Tj
+0 -16 Td
+(- `marks`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This design supports common join operations required for Text-to-SQL tasks.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(9. IMPLEMENTATION DETAILS) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Important project files include:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- app/main.py for the main FastAPI application) Tj
+0 -16 Td
+(- app/rag.py for retrieval logic) Tj
+0 -16 Td
+(- app/llm.py for local LLM API communication) Tj
+0 -16 Td
+(- app/prompts.py for prompt construction) Tj
+0 -16 Td
+(- app/sql_safety.py for SQL validation) Tj
+0 -16 Td
+(- app/sample_data.py for schema and seed data) Tj
+0 -16 Td
+(- static/index.html for the user interface) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(10. WORKING OF THE SYSTEM) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Consider the user query:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(`Show the names of students enrolled in Database Systems`) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The system performs the following steps:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(1. The user enters the question through the UI.) Tj
+0 -16 Td
+(2. The backend receives the question.) Tj
+0 -16 Td
+(3. The schema is read from the database.) Tj
+0 -16 Td
+(4. The RAG module retrieves relevant context related to `students`, `courses`, and) Tj
+0 -16 Td
+(`enrollments`.) Tj
+0 -16 Td
+(5. The prompt is built using instructions, retrieved context, schema, and examples.) Tj
+0 -16 Td
+(6. The LLM generates an SQL query.) Tj
+0 -16 Td
+(7. The safety module validates the query.) Tj
+0 -16 Td
+(8. The SQL query is executed against SQLite.) Tj
+0 -16 Td
+(9. The results are displayed in the browser.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(An example generated SQL query is:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(SELECT s.name) Tj
+0 -16 Td
+(FROM students s) Tj
+0 -16 Td
+(JOIN enrollments e ON s.id = e.student_id) Tj
+0 -16 Td
+(JOIN courses c ON c.id = e.course_id) Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 6 of 9) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Length 2258 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(WHERE c.title = 'Database Systems') Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(11. RESULTS AND OBSERVATIONS) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(The system successfully demonstrates end-to-end natural language to SQL generation over) Tj
+0 -16 Td
+(the demo database. It shows how RAG can improve grounding by providing the model with) Tj
+0 -16 Td
+(context derived from the actual database structure.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Observed strengths:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- easy-to-use interface) Tj
+0 -16 Td
+(- end-to-end working pipeline) Tj
+0 -16 Td
+(- reduced hallucination compared to question-only prompting) Tj
+0 -16 Td
+(- safe execution through query validation) Tj
+0 -16 Td
+(- low deployment cost using a local model) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Observed limitations:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- smaller local models may struggle with complex joins or aggregations) Tj
+0 -16 Td
+(- retrieval is lexical and may miss semantically related terms) Tj
+0 -16 Td
+(- generated SQL quality depends on model capability) Tj
+0 -16 Td
+(- only SQLite is currently supported in the demo) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(12. ADVANTAGES OF THE PROJECT) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- Makes databases accessible to non-SQL users) Tj
+0 -16 Td
+(- Demonstrates practical use of LLMs in database applications) Tj
+0 -16 Td
+(- Uses RAG to improve context awareness) Tj
+0 -16 Td
+(- Supports local deployment and private inference) Tj
+0 -16 Td
+(- Safe by design due to read-only query filtering) Tj
+0 -16 Td
+(- Easy to extend for future research) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(13. LIMITATIONS) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- Accuracy may decrease on ambiguous or highly complex questions) Tj
+0 -16 Td
+(- Current retriever uses keyword overlap instead of embeddings) Tj
+0 -16 Td
+(- The system uses a small local model, which may limit reasoning depth) Tj
+0 -16 Td
+(- The database schema is small and domain-specific) Tj
+0 -16 Td
+(- Error correction after failed SQL execution is not yet implemented) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(14. FUTURE ENHANCEMENTS) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Possible future improvements include:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- use embeddings-based retrieval for more semantic RAG) Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 7 of 9) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Length 2177 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(- compare multiple LLMs on the same benchmark) Tj
+0 -16 Td
+(- add automatic SQL correction after execution errors) Tj
+0 -16 Td
+(- support PostgreSQL and MySQL) Tj
+0 -16 Td
+(- increase dataset size and complexity) Tj
+0 -16 Td
+(- use a larger local model for better SQL generation) Tj
+0 -16 Td
+(- add accuracy metrics such as exact match and execution match) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(15. APPLICATIONS) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This type of system can be applied in:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(- educational institutions) Tj
+0 -16 Td
+(- business intelligence dashboards) Tj
+0 -16 Td
+(- hospital information systems) Tj
+0 -16 Td
+(- e-commerce analytics) Tj
+0 -16 Td
+(- human resources databases) Tj
+0 -16 Td
+(- customer support analytics) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(16. CONCLUSION) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(This project demonstrates a practical RAG-enhanced Text-to-SQL system using a local) Tj
+0 -16 Td
+(Large Language Model. By combining schema retrieval, prompt engineering, SQL validation,) Tj
+0 -16 Td
+(and local inference, the system provides a complete natural language interface for) Tj
+0 -16 Td
+(querying structured data. The project is useful as an academic implementation of applied) Tj
+0 -16 Td
+(LLMs and also serves as a strong base for future research, comparative evaluation, and) Tj
+0 -16 Td
+(production-oriented improvements.) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(17. REFERENCES) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(1. FastAPI Documentation) Tj
+0 -16 Td
+(2. SQLite Documentation) Tj
+0 -16 Td
+(3. Research literature on Text-to-SQL systems) Tj
+0 -16 Td
+(4. Research literature on Retrieval-Augmented Generation) Tj
+0 -16 Td
+(5. Documentation for Qwen models and OpenAI-compatible inference servers) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(18. APPENDIX: HOW TO RUN THE PROJECT) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(Run the following commands from the project directory:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(python3 -m venv .venv) Tj
+0 -16 Td
+(source .venv/bin/activate) Tj
+0 -16 Td
+(pip install -r requirements.txt) Tj
+0 -16 Td
+(python3 create_demo_db.py) Tj
+0 -16 Td
+(python3 run_app.py) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 8 of 9) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Length 361 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 782 Tm
+(Current `.env` configuration:) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+(LLM_BACKEND=openai) Tj
+0 -16 Td
+(LLM_MODEL=qwen/qwen3-1.7b) Tj
+0 -16 Td
+(LLM_API_KEY=) Tj
+0 -16 Td
+(LLM_BASE_URL=http://10.219.112.139:1234/v1) Tj
+0 -16 Td
+(DATABASE_PATH=data/university.db) Tj
+0 -16 Td
+() Tj
+0 -16 Td
+ET
+BT
+/F1 10 Tf
+1 0 0 1 50 30 Tm
+(Page 9 of 9) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Pages /Count 9 /Kids [12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R 20 0 R] >>
+endobj
+12 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+13 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 3 0 R >>
+endobj
+14 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 4 0 R >>
+endobj
+15 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 5 0 R >>
+endobj
+16 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 6 0 R >>
+endobj
+17 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 7 0 R >>
+endobj
+18 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 8 0 R >>
+endobj
+19 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 9 0 R >>
+endobj
+20 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 10 0 R >>
+endobj
+21 0 obj
+<< /Type /Catalog /Pages 11 0 R >>
+endobj
+xref
+0 22
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000003326 00000 n 
+0000005728 00000 n 
+0000007687 00000 n 
+0000009789 00000 n 
+0000011169 00000 n 
+0000013203 00000 n 
+0000015513 00000 n 
+0000017742 00000 n 
+0000018155 00000 n 
+0000018270 00000 n 
+0000018398 00000 n 
+0000018526 00000 n 
+0000018654 00000 n 
+0000018782 00000 n 
+0000018910 00000 n 
+0000019038 00000 n 
+0000019166 00000 n 
+0000019294 00000 n 
+0000019423 00000 n 
+trailer
+<< /Size 22 /Root 21 0 R >>
+startxref
+19474
+%%EOF

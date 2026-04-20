@@ -1,0 +1,249 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 RAG-Enhanced Text-to-SQL Query Generator Using a Local Large Language Model\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Abstract\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This project presents a Text-to-SQL Query Generator that converts natural language questions into SQL queries using a Large Language Model (LLM). The system is designed to help users interact with databases without writing SQL manually. To improve accuracy and reduce hallucinations, the project integrates Retrieval-Augmented Generation (RAG) over database schema metadata, including table descriptions, columns, and foreign key relations. The generated SQL is validated through a safety layer to ensure that only read-only queries are executed. The implementation uses a local SQLite database and a locally hosted LLM accessed through an OpenAI-compatible API endpoint. This makes the system low-cost, privacy-friendly, and suitable for academic demonstration. The project demonstrates a practical natural language interface for databases and provides a foundation for future comparative evaluation across different LLMs and retrieval strategies.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 1. Introduction\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Databases store large amounts of structured information, but accessing that information usually requires knowledge of SQL. Many users, however, know what information they need without knowing how to express it as a query. This gap motivates the development of natural language interfaces to databases.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Recent advances in Large Language Models have made it possible to translate user questions into executable SQL queries. However, pure prompting approaches often suffer from hallucination, especially when the model is uncertain about the schema. To address this issue, this project combines an LLM with Retrieval-Augmented Generation. Instead of asking the model to generate SQL from the question alone, the system first retrieves relevant database context and includes it in the prompt.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The final system accepts a natural language question, retrieves relevant schema context, generates SQL using an LLM, validates that the query is safe, executes it on the database, and returns the result through a simple web interface.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 2. Problem Statement\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The main objective of the project is to design and implement a system that converts natural language questions into SQL queries for a relational database.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The problem can be stated as follows:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Users should be able to retrieve information from a database by asking questions in plain English, without needing prior knowledge of SQL syntax, table names, or join logic.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 3. Objectives\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The objectives of the project are:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To build a natural language to SQL query generation system.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To use an LLM for SQL synthesis.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To use RAG to provide schema-aware context to the LLM.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To create a local demonstration database with realistic sample data.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To validate generated SQL and block unsafe statements.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To provide a simple user interface for testing and demonstration.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab To support a local model deployment for low-cost and privacy-friendly use.\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 4. Scope of the Project\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The current implementation focuses on a university database domain. The system supports read-only SQL generation over a local SQLite database. It is designed primarily for demonstration, experimentation, and academic reporting.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The project currently supports:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Natural language questions in English\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab SQL generation for SQLite\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Schema-aware retrieval over table metadata\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Local or API-hosted LLMs through a compatible interface\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Read-only query execution\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The project does not currently support:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Insert, update, or delete operations\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Multi-database federation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Fine-tuned database-specific models\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Advanced query repair after execution failure\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Embeddings-based semantic retrieval\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 5. Proposed Methodology\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The proposed methodology follows a multi-stage pipeline:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab A user submits a natural language question.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 2.\tx360\tab The system reads the schema of the connected database.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 3.\tx360\tab The RAG module builds or retrieves context chunks for the relevant tables.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 4.\tx360\tab The retriever ranks the most relevant chunks based on the user question.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 5.\tx360\tab The prompt builder combines instructions, retrieved context, schema snapshot, and examples.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 6.\tx360\tab The LLM generates an SQL query.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 7.\tx360\tab The SQL safety module validates that the query is read-only.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 8.\tx360\tab The validated query is executed on the SQLite database.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 9.\tx360\tab The results are shown in the web interface.\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This design improves reliability by ensuring that the LLM sees the actual database structure before generating SQL.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 6. System Architecture\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The architecture consists of the following main modules:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.1 Frontend\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The frontend is a lightweight web interface built using HTML, CSS, and JavaScript. It allows the user to:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab enter a natural language question\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab view the retrieved RAG context\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab inspect the generated SQL query\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab view the query results\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.2 Backend API\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The backend is implemented using FastAPI. It exposes endpoints for:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab loading the main page\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab checking system health\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab generating and executing SQL from a user question\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.3 Database Module\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The project uses a local SQLite database named {\f1 university.db}. The database is automatically created and populated with sample records. The schema contains the following tables:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 students}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 instructors}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 courses}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 enrollments}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.4 RAG Module\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The RAG module is responsible for retrieval of database-aware context. It:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab reads table names from the schema\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab extracts columns for each table\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab extracts foreign key relations\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab adds short human-readable descriptions for each table\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab creates table-level context chunks\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab ranks chunks according to overlap with the user question\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The highest-ranked chunks are then injected into the prompt for the LLM.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.5 Prompt Engineering Module\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The prompt builder includes:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab a system instruction defining the task\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab retrieved schema context from the RAG module\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab the complete schema snapshot\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab few-shot examples of natural language questions and corresponding SQL\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab the current user question\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This helps the model stay grounded in the available schema.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.6 LLM Module\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The project uses a local model server with an OpenAI-compatible API format. In the current setup, the model used is:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 qwen/qwen3-1.7b}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The server endpoint is configured as:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 http://10.219.112.139:1234/v1}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This local deployment avoids cloud dependency and supports private inference.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 6.7 SQL Safety Module\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The SQL safety module ensures that only safe read-only queries are executed. It:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab strips formatting such as code fences\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab allows only queries beginning with {\f1 SELECT} or {\f1 WITH}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab blocks forbidden keywords such as {\f1 INSERT}, {\f1 UPDATE}, {\f1 DELETE}, {\f1 DROP}, and {\f1 ALTER}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab prevents execution of multiple SQL statements\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 7. Technology Stack\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The project uses the following technologies:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Python\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab FastAPI\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab SQLite\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab HTML, CSS, JavaScript\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Requests library\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Local LLM server with OpenAI-compatible API\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Qwen3 1.7B model\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 8. Database Design\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The demo database is designed around a university use case.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 8.1 Students Table\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Stores student information:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 name}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 department}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 year}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 8.2 Instructors Table\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Stores instructor information:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 name}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 department}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 8.3 Courses Table\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Stores course information:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 title}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 department}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 instructor_id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 credits}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 8.4 Enrollments Table\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Stores student registrations and marks:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 student_id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 course_id}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 semester}\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\f1 marks}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This design supports common join operations required for Text-to-SQL tasks.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 9. Implementation Details\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Important project files include:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/main.py:1"}}{\fldrslt{\ul
+app/main.py
+}}}
+ for the main FastAPI application\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/rag.py:1"}}{\fldrslt{\ul
+app/rag.py
+}}}
+ for retrieval logic\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/llm.py:1"}}{\fldrslt{\ul
+app/llm.py
+}}}
+ for local LLM API communication\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/prompts.py:1"}}{\fldrslt{\ul
+app/prompts.py
+}}}
+ for prompt construction\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/sql_safety.py:1"}}{\fldrslt{\ul
+app/sql_safety.py
+}}}
+ for SQL validation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/app/sample_data.py:1"}}{\fldrslt{\ul
+app/sample_data.py
+}}}
+ for schema and seed data\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab {\field{\*\fldinst{HYPERLINK "/Users/vinoddesai/iCloud%20Drive%20%28Archive%29/Desktop/TEXT%20to%20SQL/static/index.html:1"}}{\fldrslt{\ul
+static/index.html
+}}}
+ for the user interface\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 10. Working of the System\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Consider the user query:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\f1 Show the names of students enrolled in Database Systems}\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The system performs the following steps:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab The user enters the question through the UI.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 2.\tx360\tab The backend receives the question.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 3.\tx360\tab The schema is read from the database.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 4.\tx360\tab The RAG module retrieves relevant context related to {\f1 students}, {\f1 courses}, and {\f1 enrollments}.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 5.\tx360\tab The prompt is built using instructions, retrieved context, schema, and examples.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 6.\tx360\tab The LLM generates an SQL query.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 7.\tx360\tab The safety module validates the query.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 8.\tx360\tab The SQL query is executed against SQLite.\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 9.\tx360\tab The results are displayed in the browser.\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 An example generated SQL query is:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 SELECT s.name\line
+FROM students s\line
+JOIN enrollments e ON s.id = e.student_id\line
+JOIN courses c ON c.id = e.course_id\line
+WHERE c.title = 'Database Systems'\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 11. Results and Observations\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 The system successfully demonstrates end-to-end natural language to SQL generation over the demo database. It shows how RAG can improve grounding by providing the model with context derived from the actual database structure.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Observed strengths:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab easy-to-use interface\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab end-to-end working pipeline\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab reduced hallucination compared to question-only prompting\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab safe execution through query validation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab low deployment cost using a local model\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Observed limitations:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab smaller local models may struggle with complex joins or aggregations\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab retrieval is lexical and may miss semantically related terms\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab generated SQL quality depends on model capability\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab only SQLite is currently supported in the demo\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 12. Advantages of the Project\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Makes databases accessible to non-SQL users\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Demonstrates practical use of LLMs in database applications\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Uses RAG to improve context awareness\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Supports local deployment and private inference\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Safe by design due to read-only query filtering\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Easy to extend for future research\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 13. Limitations\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Accuracy may decrease on ambiguous or highly complex questions\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Current retriever uses keyword overlap instead of embeddings\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab The system uses a small local model, which may limit reasoning depth\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab The database schema is small and domain-specific\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Error correction after failed SQL execution is not yet implemented\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 14. Future Enhancements\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Possible future improvements include:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab use embeddings-based retrieval for more semantic RAG\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab compare multiple LLMs on the same benchmark\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab add automatic SQL correction after execution errors\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab support PostgreSQL and MySQL\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab increase dataset size and complexity\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab use a larger local model for better SQL generation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab add accuracy metrics such as exact match and execution match\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 15. Applications\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This type of system can be applied in:\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab educational institutions\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab business intelligence dashboards\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab hospital information systems\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab e-commerce analytics\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab human resources databases\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab customer support analytics\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 16. Conclusion\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 This project demonstrates a practical RAG-enhanced Text-to-SQL system using a local Large Language Model. By combining schema retrieval, prompt engineering, SQL validation, and local inference, the system provides a complete natural language interface for querying structured data. The project is useful as an academic implementation of applied LLMs and also serves as a strong base for future research, comparative evaluation, and production-oriented improvements.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 17. References\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 1.\tx360\tab FastAPI Documentation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 2.\tx360\tab SQLite Documentation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 3.\tx360\tab Research literature on Text-to-SQL systems\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 4.\tx360\tab Research literature on Retrieval-Augmented Generation\par}
+{\pard \ql \f0 \sa0 \li360 \fi-360 5.\tx360\tab Documentation for Qwen models and OpenAI-compatible inference servers\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 18. Appendix: How to Run the Project\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Run the following commands from the project directory:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 python3 -m venv .venv\line
+source .venv/bin/activate\line
+pip install -r requirements.txt\line
+python3 create_demo_db.py\line
+python3 run_app.py\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Current {\f1 .env} configuration:\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 LLM_BACKEND=openai\line
+LLM_MODEL=qwen/qwen3-1.7b\line
+LLM_API_KEY=\line
+LLM_BASE_URL=http://10.219.112.139:1234/v1\line
+DATABASE_PATH=data/university.db\par}
+}
